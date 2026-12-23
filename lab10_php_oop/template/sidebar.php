@@ -1,0 +1,22 @@
+<nav>
+<?php if (Auth::check()): ?>
+    <a href="/lab10_php_oop/dashboard/index">Dashboard</a>
+    <a href="/lab10_php_oop/dashboard/profil">Profil</a>
+    <a href="/lab10_php_oop/artikel/api-demo">Demo API Fetch</a>
+<a href="/lab10_php_oop/artikel/index">Daftar Artikel</a>
+    <a href="/lab10_php_oop/artikel/tambah">Tambah Artikel</a>
+    <?php if ((Auth::user()["role"] ?? "") === "admin"): ?>
+        <a href="/lab10_php_oop/admin/kelola">Kelola Admin</a>
+    <?php endif; ?>
+    <a href="/lab10_php_oop/auth/logout">Logout</a>
+<?php else: ?>
+    <a href="/lab10_php_oop/artikel/index">Daftar Artikel</a>
+    <a href="/lab10_php_oop/auth/login">Login</a>
+    <a href="/lab10_php_oop/auth/register">Registrasi</a>
+<?php endif; ?>
+<a href="/lab10_php_oop/form_input.php">Contoh Form Dinamis</a>
+<a href="/lab10_php_oop/mobil.php">Contoh Class Mobil</a>
+<a href="/lab10_php_oop/latihan_mahasiswa.php">Latihan Mahasiswa</a>
+</nav>
+
+<!-- Praktikum 13: akses halaman pagination AJAX melalui /artikel/list -->
