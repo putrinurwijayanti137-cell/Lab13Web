@@ -1,88 +1,93 @@
-# Praktikum 13 — Testing, Debugging, Evaluasi Performa dan Usability
+README Praktikum 13 — Lab10Web
+Gambaran Umum
+Praktikum 13 membahas pemeriksaan aplikasi Lab10Web dari sisi fungsi, debugging, kinerja, kemudahan penggunaan, serta pengembangan daftar artikel dengan AJAX dan pagination.
 
-## Ruang lingkup
-Pengembangan dilakukan pada base project Praktikum 12 `lab10_php_oop`. Fitur baru: daftar artikel dengan pagination dan Fetch/AJAX, pencarian dengan debounce, pengujian fungsional, audit performa, dan evaluasi usability.
+Dokumen ini menjelaskan tujuan, aktivitas, alur kerja, dan cara memeriksa setiap bagian. Penjelasan teknis tidak dimaksudkan sebagai bukti bahwa seluruh pengujian runtime sudah berhasil dilakukan.
 
-## File tambahan
-- `api/artikel-list.php`: endpoint GET dengan parameter `page`, `per_page`, dan `q`.
-- `assets/js/artikel-list.js`: Fetch API, pagination, pencarian debounce 350 ms, penanganan loading/error, dan pembatalan request sebelumnya.
-- `module/artikel/list.php`: antarmuka daftar artikel.
-- `class/Database.php`: method `getArticlesPaginated()` menggunakan prepared statement.
+Aktivitas 1 — Menyiapkan Lingkungan
+1. Pastikan folder proyek Lab10Web tersedia.
+2. Letakkan folder proyek pada direktori web server lokal, misalnya C:\xampp\htdocs.
+3. Jalankan Apache dari XAMPP.
+4. Pastikan layanan MariaDB/MySQL berjalan sebelum menjalankan fitur yang membutuhkan database.
+5. Buka aplikasi melalui http://localhost/nama-folder-proyek.
+Penjelasan: Apache bertugas melayani permintaan HTTP dan menjalankan PHP. MariaDB menyimpan data yang digunakan aplikasi. Keduanya harus aktif agar halaman berbasis database dapat diuji secara menyeluruh.
 
-## Cara menjalankan
-1. Ekstrak folder `lab10_php_oop` ke `C:\xampp\htdocs\`.
-2. Jalankan Apache dan MySQL/MariaDB.
-3. Import `database.sql` jika database `latihan_oop` belum tersedia.
-4. Periksa `config.php` sesuai pengaturan database lokal.
-5. Buka `http://localhost/lab10_php_oop/artikel/list`.
-6. Uji endpoint `http://localhost/lab10_php_oop/api/artikel-list.php?page=1&per_page=5`.
+Aktivitas 2 — Pengujian Fungsional
+Pengujian fungsional memeriksa apakah fitur memberikan keluaran sesuai tujuan. Gunakan pendekatan black-box: berikan masukan, lakukan tindakan, lalu amati hasil.
 
-## Test case
-| ID | Skenario | Hasil yang diharapkan | Hasil aktual |
-|---|---|---|---|
-| TC-01 | Buka halaman daftar artikel AJAX | Halaman tampil dan status loading muncul lalu data ditampilkan | Belum diuji |
-| TC-02 | API tanpa parameter | HTTP 200; JSON success=true; halaman pertama ditampilkan | Belum diuji |
-| TC-03 | Pindah ke halaman berikutnya | Data halaman berikutnya tampil tanpa reload penuh | Belum diuji |
-| TC-04 | Klik Sebelumnya di halaman pertama | Tombol Sebelumnya nonaktif; halaman tidak menjadi 0 | Belum diuji |
-| TC-05 | Ubah jumlah data per halaman | Pilihan 5/10/20 mengubah jumlah item; kembali ke halaman 1 | Belum diuji |
-| TC-06 | Cari kata kunci yang cocok | Hasil sesuai kata kunci dan debounce berjalan | Belum diuji |
-| TC-07 | Cari kata kunci yang tidak cocok | Pesan tidak ada artikel yang sesuai ditampilkan | Belum diuji |
-| TC-08 | Kirim parameter page/per_page tidak valid | API menggunakan nilai default yang aman | Belum diuji |
-| TC-09 | Panggil API dengan method POST | HTTP 405 dan pesan method tidak diizinkan | Belum diuji |
-| TC-10 | Matikan database lalu panggil API | HTTP 500 dengan pesan umum; detail dicatat di error log | Belum diuji |
+Skenario yang diperiksa:
+- Membuka halaman utama.
+- Menampilkan daftar data.
+- Menggunakan navigasi.
+- Menambahkan data dengan masukan valid.
+- Menguji validasi masukan kosong/tidak sesuai.
+- Mengubah data.
+- Menghapus data.
+- Menangani daftar kosong.
+- Melakukan pencarian.
+- Memeriksa tampilan pada ukuran layar berbeda.
+Untuk setiap skenario, catat kondisi awal, langkah, hasil aktual, dan kesimpulan lulus/gagal. Jangan menyatakan lulus sebelum tindakan benar-benar dicoba.
 
-**Catatan:** kolom hasil aktual wajib diisi setelah pengujian dijalankan pada komputer. Jangan menyatakan seluruh test berhasil tanpa bukti.
+Aktivitas 3 — Debugging
+Debugging adalah proses menemukan sumber masalah, memahami penyebab, melakukan perbaikan, lalu menguji ulang.
 
-## Prosedur debugging
-1. Browser DevTools → Console: periksa error JavaScript.
-2. DevTools → Network → Fetch/XHR: periksa URL, query string, status HTTP, response JSON, dan waktu request.
-3. Periksa log PHP/Apache jika API mengembalikan 500.
-4. Periksa `C:\xampp\mysql\data\mysql_error.log` bila koneksi database gagal.
-5. Catat gejala, penyebab yang terbukti, tindakan perbaikan, dan hasil retest.
+Pada lingkungan praktikum ini, XAMPP menampilkan kegagalan startup MySQL/MariaDB. Event Viewer mencatat tabel sistem mysql.db berstatus crashed. Folder data juga memuat berkas db.MAD dan db.MAI, yang berkaitan dengan tabel Aria. Pemeriksaan menggunakan aria_chk mengalami kendala terkait aria_log_control dan pembacaan indeks.
 
-## Audit performa (minimal dua halaman)
-Audit halaman `artikel/index` dan `artikel/list` menggunakan Chrome DevTools → Lighthouse atau Performance. Catat tanggal, perangkat, browser, kondisi cache, dan hasil. Ukur setidaknya Performance score, LCP, CLS, serta ukuran transfer jika tersedia. Lakukan pengukuran sebelum dan sesudah optimasi pada kondisi yang sama.
+Langkah aman:
+1. Hentikan XAMPP dan pastikan proses database berhenti.
+2. Cadangkan seluruh folder C:\xampp\mysql\data.
+3. Periksa my.ini, terutama lokasi datadir dan port.
+4. Gunakan utilitas perbaikan yang sesuai dengan tipe tabel dan direktori data yang benar.
+5. Jangan menghapus berkas .MAD atau .MAI secara manual.
+6. Jika perbaikan gagal, lakukan pemulihan dari cadangan atau prosedur resmi sesuai versi MariaDB.
+Catatan: gejala dan pesan error di atas merupakan temuan troubleshooting. Jangan mengklaim database telah pulih sebelum layanan benar-benar dapat dijalankan dan diuji.
 
-Optimasi yang disiapkan pada halaman list:
-- pagination server-side `LIMIT/OFFSET`, sehingga browser tidak memuat semua baris sekaligus;
-- pencarian memakai debounce 350 ms agar request tidak dikirim pada setiap ketikan;
-- request lama dibatalkan dengan `AbortController`;
-- JavaScript menggunakan `defer`;
-- nilai artikel dimasukkan melalui `textContent`.
+Aktivitas 4 — Audit Kinerja
+Audit kinerja menilai waktu muat, ukuran respons, jumlah request, dan banyaknya data yang dikirim. Pemeriksaan dapat menggunakan Lighthouse serta tab Network pada Developer Tools.
 
-**Tabel pencatatan performa (isi dari hasil Lighthouse/DevTools):**
+Optimasi yang dibahas:
+- Pagination: SQL LIMIT membatasi jumlah baris yang dikirim; OFFSET menentukan posisi awal data. Tujuannya agar aplikasi tidak mengambil seluruh artikel sekaligus.
+- Debounce: menunda request pencarian sampai pengguna berhenti mengetik selama jeda tertentu. Tujuannya mengurangi request yang berulang.
+Lakukan pengukuran sebelum dan sesudah optimasi pada kondisi yang sama. Catat metrik aktual; jangan mengisi angka perkiraan sebagai hasil pengukuran.
 
-| Halaman | Kondisi | Performance score | LCP | CLS | Catatan |
-|---|---|---:|---:|---:|---|
-| artikel/index | Sebelum | — | — | — | Belum diukur |
-| artikel/index | Sesudah | — | — | — | Belum diukur |
-| artikel/list | Sebelum | — | — | — | Belum diukur |
-| artikel/list | Sesudah | — | — | — | Belum diukur |
+Aktivitas 5 — Evaluasi Usability
+Usability testing menilai apakah pengguna dapat menyelesaikan tugas dengan mudah. Praktikum ini menggunakan rancangan lima tugas:
+1. Membuka halaman utama.
+2. Menemukan daftar artikel/data.
+3. Mencari data dengan kata kunci.
+4. Berpindah halaman melalui pagination.
+5. Membuka detail atau menjalankan tindakan yang tersedia.
+Libatkan tiga responden. Amati keberhasilan tugas, waktu penyelesaian, kesalahan/kebingungan, dan komentar. Catat hasil dari pengamatan nyata, bukan perkiraan.
 
-## Evaluasi usability (minimal 3 responden)
-Minta tiga responden menyelesaikan lima tugas berikut tanpa dibimbing:
-1. Membuka daftar artikel.
-2. Menemukan artikel dengan kata kunci.
-3. Berpindah ke halaman berikutnya.
-4. Mengubah jumlah artikel per halaman.
-5. Memahami pesan ketika pencarian tidak menemukan data.
-
-Catat keberhasilan tugas, waktu penyelesaian, kesalahan, dan komentar. Jangan mengisi identitas atau jawaban responden secara fiktif.
-
-| Responden | Tugas 1 | Tugas 2 | Tugas 3 | Tugas 4 | Tugas 5 | Catatan |
-|---|---|---|---|---|---|---|
-| R1 | — | — | — | — | — | Belum diuji |
-| R2 | — | — | — | — | — | Belum diuji |
-| R3 | — | — | — | — | — | Belum diuji |
-
-## Bukti yang perlu dilampirkan
-- halaman daftar artikel tampil;
-- hasil pencarian;
-- perpindahan halaman;
-- Network tab menampilkan request API dan status HTTP;
-- Console tanpa error yang belum ditangani;
-- dua audit performa sebelum/sesudah;
-- lembar evaluasi tiga responden.
-
-## Batasan
-Hasil pengujian browser, performa aktual, dan penilaian responden tidak dapat dipastikan dari pembuatan source code saja. Semua nilai aktual harus diisi setelah aplikasi berjalan pada lingkungan lokal.
+Aktivitas 6 — Pengembangan AJAX dan Pagination
+Komponen yang dibahas:
+- api/artikel-list.php: menerima parameter halaman dan pencarian, mengambil data dari database, lalu mengirim respons terstruktur.
+- assets/js/artikel-list.js: menggunakan Fetch API untuk meminta data dan memperbarui daftar pada halaman.
+- Halaman daftar artikel: menyediakan area hasil, kolom pencarian, dan kontrol pagination.
+Alur kerja:
+1. Halaman dibuka dan JavaScript meminta data awal.
+2. Endpoint PHP memvalidasi parameter.
+3. PHP menghitung OFFSET dan mengambil data dengan LIMIT.
+4. Server mengirim respons, umumnya JSON.
+5. JavaScript membaca respons dan memperbarui daftar tanpa memuat ulang seluruh halaman.
+6. Perubahan halaman memicu request untuk halaman yang dipilih.
+7. Pencarian menggunakan debounce agar request tidak dikirim pada setiap ketikan.
+Perhatikan validasi parameter, prepared statement untuk query, escaping output HTML, serta penanganan respons kosong dan error.
+Skenario Pengujian AJAX
+- AJ-01: memuat daftar awal.
+- AJ-02: berpindah ke halaman berikutnya.
+- AJ-03: kembali ke halaman sebelumnya.
+- AJ-04: pencarian dengan hasil yang cocok.
+- AJ-05: pencarian tanpa hasil.
+- AJ-06: memastikan debounce mengendalikan request.
+- AJ-07: menangani parameter halaman yang tidak valid.
+- AJ-08: menangani kegagalan request.
+  
+Struktur yang Diharapkan
+Lab10Web/
+├── api/
+│   └── artikel-list.php
+├── assets/
+│   └── js/
+│       └── artikel-list.js
+└── [halaman daftar artikel]
